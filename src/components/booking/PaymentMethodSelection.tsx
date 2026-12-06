@@ -15,7 +15,7 @@ interface PaymentMethodSelectionProps {
 
 
 /** A big tappable option card with a radio dot on the right. */
-export const Option: React.FC<{
+const Option: React.FC<{
   selected: boolean;
   onSelect: () => void;
   icon: React.ReactNode;
