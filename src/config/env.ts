@@ -60,3 +60,11 @@ export const IS_PRODUCTION = process.env.NODE_ENV === "production";
 
 /** True while rendering on the server. Use to guard browser-only APIs. */
 export const IS_SERVER = typeof window === "undefined";
+
+/**
+ * Corncity Fest banners (src/config/promos.ts). On unless set to "false".
+ * Inlined at build time like every NEXT_PUBLIC_ value: flipping it needs a
+ * redeploy, though no code change.
+ */
+export const PROMO_CCF_ENABLED =
+  process.env.NEXT_PUBLIC_PROMO_CCF_ENABLED !== "false";

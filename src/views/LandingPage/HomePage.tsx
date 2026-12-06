@@ -6,6 +6,7 @@ import HomeSearchBar from "@/components/home/HomeSearchBar";
 import HomeSearchProvider from "@/components/home/HomeSearchProvider";
 import HomeWhatsappCta from "@/components/home/HomeWhatsappCta";
 import NearYouRail from "@/components/home/NearYouRail";
+import { PromoBanner } from "@/components/promos/CorncityFestPromo";
 import type { DestinationTile } from "@/lib/home/fetchDestinations";
 import { absoluteUrl } from "@/lib/seo/config";
 import { toJsonLd } from "@/lib/seo/jsonLd";
@@ -64,6 +65,10 @@ const HomePage = ({
             <div aria-hidden className="h-16 md:h-20" />
 
             <HomeSearchBar />
+            {/* Corncity Fest. `renderedAt` is this render's clock, so the
+                banner's first client render matches the cached HTML and only
+                then moves to the browser's time (src/config/promos.ts). */}
+            <PromoBanner renderedAt={Date.now()} />
             <HomeWhatsappCta />
             <DestinationsRail tiles={destinations} />
             {/* Client-only and empty unless location is already granted, so
