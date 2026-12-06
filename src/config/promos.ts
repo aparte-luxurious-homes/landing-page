@@ -37,8 +37,10 @@ export const corncityFest: CorncityFestPromo = {
   startTime: "9pm",
   venueShort: "Alagbado, Lagos",
   links: {
-    // TODO: replace with the search/listings URL once chosen.
-    findStay: "https://aparte.ng",
+    // Every verified stay. Relative so staging stays on staging; no UTM tags,
+    // which would start a new analytics session on an internal link
+    // (promo_click already records the placement).
+    findStay: "/search-results",
     freeTicket:
       "https://tix.africa/discover/aparte-ccf?utm_source=aparte.ng&utm_medium=site_banner&utm_campaign=corncity_fest",
     claimEmail: CLAIM_EMAIL,
