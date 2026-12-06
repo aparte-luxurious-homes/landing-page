@@ -17,6 +17,7 @@ import {
 import { hasWhatsappBot } from "@/lib/help/support";
 import { bookOnWhatsappUrl } from "@/lib/help/bookOnWhatsapp";
 import { trackWhatsappCtaClicked } from "@/lib/help/analytics";
+import { PromoFooterStrip } from "@/components/promos/CorncityFestPromo";
 
 const STOCK_KEY = "aparte:shortlet-stock:v1";
 
@@ -59,7 +60,15 @@ function useEmptyShortletSlugs(): Set<string> {
   return empty;
 }
 
-const Footer: React.FC = () => {
+type FooterProps = {
+  /**
+   * Render the Corncity Fest strip above the footer. PageLayout turns this off
+   * and places the strip above its "Are You an Agent or Home Owner?" band.
+   */
+  promoStrip?: boolean;
+};
+
+const Footer: React.FC<FooterProps> = ({ promoStrip = true }) => {
   // Only offer the re-open control where analytics actually runs (production).
   const analyticsAvailable = isGaConfigured() || isClarityConfigured();
   const openCookieSettings = () => {
@@ -136,6 +145,11 @@ const Footer: React.FC = () => {
   const currentYear = new Date().getFullYear();
   
   return (
+    <>
+    {/* The footer pulls itself up over the section above (-mt-28 / lg:-mt-40)
+        for its curved top. The strip carries the same margin below it, only
+        when it renders, so the footer starts where the strip ends. */}
+    {promoStrip && <PromoFooterStrip className="z-[1] mb-28 lg:mb-40" />}
     <footer
       className="flex flex-col relative bg-cover bg-center lg:-mt-40 -mt-28"
       style={{
@@ -242,6 +256,7 @@ const Footer: React.FC = () => {
         </div>
       </Container>
     </footer>
+    </>
   );
 };
 
