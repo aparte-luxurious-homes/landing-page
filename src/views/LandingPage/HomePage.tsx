@@ -30,7 +30,7 @@ const HomePage = ({
 }) => {
   // Matches the ItemList the city pages emit, so the homepage grid is
   // machine-readable as a list of real, linkable listings.
-  const listed = initialProperties.filter((p: any) => p?.id && p?.name);
+  const listed = initialProperties?.filter((p: any) => p?.id && p?.name);
   const itemList = listed.length
     ? {
         '@context': 'https://schema.org',
