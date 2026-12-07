@@ -131,7 +131,6 @@ const ConfirmBooking = () => {
   const [referralCode, setReferralCode] = useState('');
   const [referralLocked, setReferralLocked] = useState(false);
   const [payoutNudgeOpen, setPayoutNudgeOpen] = useState(false);
-  const [disablePaymentOption,setDisablePaymentOption] = useState(false);
   // Flexible payments (instalments / Invite Friends to Pay)
   const [paymentPlan, setPaymentPlan] = useState<PaymentPlanChoice>('FULL');
   const [inviteDraft, setInviteDraft] = useState<InviteFriendsDraft>({
@@ -176,12 +175,17 @@ const ConfirmBooking = () => {
     setPayoutNudgeOpen(false);
   };
 
+  const walletBalance = Number(wallet?.balance ?? 0);
+  const walletChargeTotal = Number(
+    booking?.total_price ?? booking?.total_charging_fee ?? 0
+  );
+  const walletCanCover =
+    walletBalance > 0 && walletBalance >= walletChargeTotal;
+
+  // When the wallet can't cover it, fall back to paying online.
   useEffect(() => {
-    if(Number(wallet?.balance ?? null) <= 0){
-     setDisablePaymentOption(true);
-     setPaymentMethod('ONLINE');
-    }
-  },[]);
+    if (!walletCanCover) setPaymentMethod('ONLINE');
+  }, [walletCanCover]);
 
   const goToBankDetails = () => {
     dismissPayoutNudge();
@@ -1174,7 +1178,7 @@ const ConfirmBooking = () => {
                 setPaymentGateway={setPaymentGateway}
                 wallet={wallet}
                 formatPrice={formatPrice}
-                disablePaymentOption
+                disablePaymentOption={!walletCanCover}
               />
             </>
           )}

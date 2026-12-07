@@ -13,7 +13,6 @@ interface PaymentMethodSelectionProps {
   disablePaymentOption?: boolean;
 }
 
-
 /** A big tappable option card with a radio dot on the right. */
 export const Option: React.FC<{
   selected: boolean;
@@ -23,18 +22,28 @@ export const Option: React.FC<{
   hint?: string;
   badge?: string;
   disablePaymentOption?: boolean;
-}> = ({ selected, onSelect, icon, title, hint, badge, disablePaymentOption }) => (
+}> = ({
+  selected,
+  onSelect,
+  icon,
+  title,
+  hint,
+  badge,
+  disablePaymentOption,
+}) => (
   <button
     type="button"
     role="radio"
     aria-checked={selected}
     onClick={onSelect}
-    className={!disablePaymentOption ? `w-full flex items-center gap-4 text-left rounded-2xl border-2 px-4 py-3.5 transition-all ${
-      selected
-        ? 'border-[#028090] bg-[#028090]/5 shadow-[0_8px_20px_-12px_rgba(2,128,144,0.6)]'
-        : 'border-gray-200 bg-white hover:border-[#028090]/50'
-    }` : "w-full flex items-center gap-4 text-left rounded-2xl border-2 px-4 py-3.5"}
-    disabled={disablePaymentOption ? disablePaymentOption : false}
+    className={`w-full flex items-center gap-4 text-left rounded-2xl border-2 px-4 py-3.5 transition-all ${
+      disablePaymentOption
+        ? 'border-gray-200 bg-gray-50 opacity-60 cursor-not-allowed'
+        : selected
+          ? 'border-[#028090] bg-[#028090]/5 shadow-[0_8px_20px_-12px_rgba(2,128,144,0.6)]'
+          : 'border-gray-200 bg-white hover:border-[#028090]/50'
+    }`}
+    disabled={disablePaymentOption}
   >
     <span className="w-11 h-11 shrink-0 rounded-full bg-[#E3F2F4] text-[#026672] flex items-center justify-center overflow-hidden">
       {icon}
@@ -48,7 +57,9 @@ export const Option: React.FC<{
           </span>
         )}
       </span>
-      {hint && <span className="block text-sm text-gray-500 mt-0.5">{hint}</span>}
+      {hint && (
+        <span className="block text-sm text-gray-500 mt-0.5">{hint}</span>
+      )}
     </span>
     <span
       className={`w-6 h-6 shrink-0 rounded-full border-2 flex items-center justify-center ${
@@ -67,7 +78,7 @@ const PaymentMethodSelection: React.FC<PaymentMethodSelectionProps> = ({
   setPaymentGateway,
   wallet,
   formatPrice,
-  disablePaymentOption
+  disablePaymentOption,
 }) => {
   return (
     <div className="bg-white rounded-[28px] shadow-[0_24px_48px_-16px_rgba(25,25,25,0.2)] border border-black/5 p-5 md:p-6">
@@ -88,7 +99,13 @@ const PaymentMethodSelection: React.FC<PaymentMethodSelectionProps> = ({
           onSelect={() => setPaymentMethod('WALLET')}
           icon={<Icon icon="mdi:wallet-outline" width={22} />}
           title="Aparte wallet"
-          hint={wallet ? `Balance ${formatPrice(Number(wallet.balance))}` : 'Pay from your wallet balance'}
+          hint={
+            wallet
+              ? `Balance ${formatPrice(Number(wallet.balance))}${
+                  disablePaymentOption ? ' · not enough for this booking' : ''
+                }`
+              : 'Pay from your wallet balance'
+          }
           badge="No processing fee"
           disablePaymentOption={disablePaymentOption}
         />
@@ -96,8 +113,14 @@ const PaymentMethodSelection: React.FC<PaymentMethodSelectionProps> = ({
 
       {paymentMethod === 'ONLINE' && (
         <div className="mt-6">
-          <p className="text-xs font-bold uppercase tracking-wider text-gray-500 mb-3">Choose a payment partner</p>
-          <div role="radiogroup" aria-label="Payment gateway" className="space-y-3">
+          <p className="text-xs font-bold uppercase tracking-wider text-gray-500 mb-3">
+            Choose a payment partner
+          </p>
+          <div
+            role="radiogroup"
+            aria-label="Payment gateway"
+            className="space-y-3"
+          >
             <Option
               selected={paymentGateway === 'MONNIFY'}
               onSelect={() => setPaymentGateway('MONNIFY')}
