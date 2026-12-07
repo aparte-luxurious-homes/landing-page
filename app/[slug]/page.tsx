@@ -1,8 +1,11 @@
-import type { Metadata } from "next";
-import { permanentRedirect } from "next/navigation";
+import type { Metadata } from 'next';
+import { permanentRedirect } from 'next/navigation';
 
-import { BlogArticlePage, generateArticleMetadata } from "@/components/blog/BlogArticlePage";
-import { getProperty } from "@/lib/links/api";
+import {
+  BlogArticlePage,
+  generateArticleMetadata,
+} from '@/components/blog/BlogArticlePage';
+import { getProperty } from '@/lib/links/api';
 
 /**
  * aparte.ng/{slug} — shared by two kinds of page:
@@ -42,7 +45,7 @@ interface PageProps {
  */
 async function redirectIfProperty(
   slug: string,
-  searchParams: PageProps["searchParams"],
+  searchParams: PageProps['searchParams']
 ): Promise<void> {
   // A failed lookup is treated as "not a property" so the article can still
   // render; an API outage then 404s at worst, same as before.
@@ -54,15 +57,20 @@ async function redirectIfProperty(
   // break attribution on exactly the traffic these links exist to bring in.
   const qs = new URLSearchParams();
   for (const [key, value] of Object.entries(await searchParams)) {
-    if (typeof value === "string") qs.set(key, value); 
+    if (typeof value === 'string') qs.set(key, value);
     else if (Array.isArray(value) && value[0]) qs.set(key, value[0]);
   }
   const query = qs.toString();
 
-  permanentRedirect(`/property-details/${property.id}${query ? `?${query}` : ""}`);
+  permanentRedirect(
+    `/property-details/${property.id}${query ? `?${query}` : ''}`
+  );
 }
 
-export async function generateMetadata({ params, searchParams }: PageProps): Promise<Metadata> {
+export async function generateMetadata({
+  params,
+  searchParams,
+}: PageProps): Promise<Metadata> {
   const { slug } = await params;
   await redirectIfProperty(slug, searchParams);
   return generateArticleMetadata(slug);

@@ -1,14 +1,14 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import Apartments from "../../sections/Apartments";
-import PageLayout from "../../components/pagelayout/index";
-import DestinationsRail from "@/components/home/DestinationsRail";
-import HomeSearchBar from "@/components/home/HomeSearchBar";
-import HomeSearchProvider from "@/components/home/HomeSearchProvider";
-import HomeWhatsappCta from "@/components/home/HomeWhatsappCta";
-import NearYouRail from "@/components/home/NearYouRail";
-import type { DestinationTile } from "@/lib/home/fetchDestinations";
-import { absoluteUrl } from "@/lib/seo/config";
-import { toJsonLd } from "@/lib/seo/jsonLd";
+import Apartments from '../../sections/Apartments';
+import PageLayout from '../../components/pagelayout/index';
+import DestinationsRail from '@/components/home/DestinationsRail';
+import HomeSearchBar from '@/components/home/HomeSearchBar';
+import HomeSearchProvider from '@/components/home/HomeSearchProvider';
+import HomeWhatsappCta from '@/components/home/HomeWhatsappCta';
+import NearYouRail from '@/components/home/NearYouRail';
+import type { DestinationTile } from '@/lib/home/fetchDestinations';
+import { absoluteUrl } from '@/lib/seo/config';
+import { toJsonLd } from '@/lib/seo/jsonLd';
 
 /**
  * Stays a server component: title/description/canonical come from
@@ -24,7 +24,7 @@ import { toJsonLd } from "@/lib/seo/jsonLd";
 const HomePage = ({
   initialProperties = [],
   destinations = [],
-}: {
+}: { 
   initialProperties?: any[];
   destinations?: DestinationTile[];
 }) => {
@@ -33,12 +33,12 @@ const HomePage = ({
   const listed = initialProperties.filter((p: any) => p?.id && p?.name);
   const itemList = listed.length
     ? {
-        "@context": "https://schema.org",
-        "@type": "ItemList",
-        name: "Verified short-lets in Nigeria",
+        '@context': 'https://schema.org',
+        '@type': 'ItemList',
+        name: 'Verified short-lets in Nigeria',
         numberOfItems: listed.length,
         itemListElement: listed.map((p: any, i: number) => ({
-          "@type": "ListItem",
+          '@type': 'ListItem',
           position: i + 1,
           name: p.name,
           url: absoluteUrl(`/property-details/${p.id}`),

@@ -27,7 +27,7 @@ const initialState: AuthState = {
   token: initialToken,
   isAuthenticated: !!initialToken,
   userRole: null,
-  email: null,
+  email: null, 
   phone: null,
 };
 

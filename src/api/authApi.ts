@@ -192,7 +192,7 @@ export const authApi = createApi({
         headers.set('Authorization', `Bearer ${token}`);
       }
       return headers;
-    },
+    }, 
   }),
   endpoints: (builder) => ({
     // SIGNUP
