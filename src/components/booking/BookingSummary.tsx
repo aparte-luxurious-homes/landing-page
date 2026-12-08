@@ -12,6 +12,19 @@ interface BookingSummaryProps {
   onConfirm: () => void;
   formatPrice: (price: number) => string;
   bookingMode?: string;
+  /** Set when the guest picked instalments or Invite Friends: what is due now vs later. */
+  planSummary?: PlanSummary | null;
+}
+
+export interface PlanSummary {
+  /** e.g. "Due today (60%)" / "Your share today". Amounts are preformatted. */
+  nowLabel: string;
+  nowAmount: string;
+  /** e.g. "Balance · due Wed, 11 Nov 2026" / "From 2 friends · within 24 hours". */
+  laterLabel: string;
+  laterAmount: string;
+  buttonLabel: string;
+  footnote: string;
 }
 
 const BookingSummary: React.FC<BookingSummaryProps> = ({
@@ -21,6 +34,7 @@ const BookingSummary: React.FC<BookingSummaryProps> = ({
   onConfirm,
   formatPrice,
   bookingMode,
+  planSummary,
 }) => {
   const isRequestToBook = bookingMode === 'REQUEST_TO_BOOK';
 
@@ -35,7 +49,6 @@ const BookingSummary: React.FC<BookingSummaryProps> = ({
 
   const hire = hireCount(booking ?? {});
 
-  const SERIF = 'Fraunces, ui-serif, Georgia, serif';
   const enabled = !isProcessing && (isRequestToBook || !!paymentMethod);
 
   return (
@@ -48,7 +61,7 @@ const BookingSummary: React.FC<BookingSummaryProps> = ({
         />
         <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent" />
         <div className="absolute inset-x-0 bottom-0 p-5 text-white">
-          <h3 className="text-xl font-semibold leading-tight" style={{ fontFamily: SERIF }}>
+          <h3 className="text-xl font-bold leading-tight">
             {booking?.title}
           </h3>
           <p className="text-sm text-white/85 mt-1">
@@ -69,7 +82,7 @@ const BookingSummary: React.FC<BookingSummaryProps> = ({
         <p className="text-xs font-bold uppercase tracking-wider text-gray-500 mb-3">
           {booking?.isExtension ? 'Extension details' : 'Price details'}
         </p>
-        <div className="space-y-2.5 text-[15px]">
+        <div className="space-y-2.5 text-base">
           <div className="flex justify-between gap-4 text-gray-700">
             <p>
               {formatPrice(booking?.base_price ?? 0)} × {hire.count}{' '}
@@ -122,10 +135,23 @@ const BookingSummary: React.FC<BookingSummaryProps> = ({
 
         <div className="mt-4 pt-4 border-t border-dashed border-gray-300 flex items-baseline justify-between">
           <p className="font-semibold text-gray-900">Total</p>
-          <p className="text-3xl font-semibold text-[#191919]" style={{ fontFamily: SERIF }}>
+          <p className="text-3xl font-bold text-[#191919]">
             {formatPrice(displayTotal)}
           </p>
         </div>
+
+        {planSummary && !isRequestToBook && (
+          <div className="mt-4 rounded-2xl bg-[#F6FAFB] border border-[#028090]/15 px-4 py-3 space-y-2 text-[15px]">
+            <div className="flex items-baseline justify-between gap-4">
+              <p className="font-semibold text-gray-900">{planSummary.nowLabel}</p>
+              <p className="shrink-0 font-semibold text-[#026672]">{planSummary.nowAmount}</p>
+            </div>
+            <div className="flex items-baseline justify-between gap-4 text-gray-600">
+              <p>{planSummary.laterLabel}</p>
+              <p className="shrink-0 font-medium">{planSummary.laterAmount}</p>
+            </div>
+          </div>
+        )}
 
         <button
           className={`w-full py-4 px-4 mt-5 rounded-full font-bold text-base transition-all ${
@@ -145,6 +171,8 @@ const BookingSummary: React.FC<BookingSummaryProps> = ({
             'Submit booking request'
           ) : !paymentMethod ? (
             'Choose a payment method'
+          ) : planSummary ? (
+            planSummary.buttonLabel
           ) : (
             `Pay ${formatPrice(displayTotal)}`
           )}
@@ -153,7 +181,7 @@ const BookingSummary: React.FC<BookingSummaryProps> = ({
         {!isRequestToBook && (
           <p className="mt-3 flex items-center justify-center gap-1.5 text-xs text-gray-500">
             <Icon icon="mdi:lock-outline" width={14} />
-            Payment is held securely until check-in
+            {planSummary ? planSummary.footnote : 'Payment is held securely until check-in'}
           </p>
         )}
       </div>

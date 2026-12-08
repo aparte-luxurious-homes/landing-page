@@ -210,6 +210,7 @@ export const propertiesApi = createApi({
 | `/account` | Protected | User dashboard (profile, bookings, transactions) |
 | `/list` | Protected | Property listing wizard |
 | `/kycdetails` | Protected | KYC document upload |
+| `/blog`, `/blog/[slug]`, `/blog/category/[slug]`, `/blog/tag/[slug]` | Public | Blog. Server components reading api-v1 `/blog/*` through [src/lib/blog/api.ts](src/lib/blog/api.ts) (raw fetch, revalidate 60s, the same server-side exception as lib/seo/serverFetch). `?q=` searches (noindex), `?page=` paginates. Redirects and 404s are raised in `generateMetadata` as well as the page, so they are real status codes. Article HTML is sanitised by the API and rendered as-is. The only browser call is the read counter (`src/api/blogApi.ts`). Prices are written NGN |
 
 ---
 
@@ -256,7 +257,7 @@ npm run lint         # ESLint
 5. **Token management** - Use `secureStorage.ts` functions, never access sessionStorage directly
 6. **Forms** - Use `useValidator` hook for validation
 7. **Styling** - Tailwind CSS first, MUI components for complex UI
-8. **Theme** - MUI primary color: `#028090`, font: `TT Firs Neue TRL`
+8. **Theme** - MUI primary color: `#028090`, fonts: Plus Jakarta Sans (body) and Fraunces (display), self-hosted by next/font in `src/lib/fonts.ts`. Use `var(--font-sans)` / `var(--font-serif)`, never a family name. Type scale: `src/lib/typography.ts`. The property page and booking flow are sans only
 9. **State** - Redux Persist only for auth (token, role, email, phone)
 10. **Environment** - All config via `VITE_*` variables, normalized in `src/utils/url.ts`
 11. **Components** - Reusable components in `src/components/`, page-specific inline
@@ -311,6 +312,16 @@ Once the API's platform switch is on, every OWNER / AGENT / GUEST confirms their
 
 ### Server-authoritative booking total_price
 The frontend can pre-compute a total for display (e.g. `BookingSidebar` showing `basePrice * nights * selectedUnits`), but the backend recomputes from `unit.price_per_night × dates × unit_count + caution_fee` on submit and stores its own value. JS float math (`33333.33 * 3 = 99999.99000000001`) drifts cents — the backend `calculated_price` is the source of truth, the FE-sent `total_price` is now informational only and discarded on persist. Don't try to "fix" the FE math beyond `.toFixed(2)` for display; just show the server total back to the user post-confirm.
+
+### Flexible payments (instalments / Invite Friends to Pay)
+Guest-side UI for the flexible payments PRD, backed by api-v1 `services/payment_plans`:
+
+- [api/flexPaymentsApi.ts](src/api/flexPaymentsApi.ts) is the only place plan data is fetched or changed. `FLEX_PAYMENTS_API_CONNECTED` in [lib/flexPayments.ts](src/lib/flexPayments.ts) is the kill switch: false hides every option (checkout offers only pay-in-full, [PaymentPlanCard](src/components/booking/PaymentPlanCard.tsx) renders nothing, `/pay/[token]` says the link is unavailable).
+- Checkout creates the booking as usual, then `POST /bookings/{id}/payment-plan` and opens the gateway with the reference and amount the server returns. The server sets every amount; the browser's split is a preview. A plan splits the booking's price (`total_price`); each payment carries its own gateway fee on top.
+- After the gateway, the guest lands on `/account/bookings/{id}?planVerify=1` and a contributor on `/pay/{token}?paid=1`; both ask the server to verify. Never send a plan payment through `/booking-validation`: it assumes one payment confirms the booking.
+- A contributor link's token is the credential: the page sends no Referer and is noindex. It shows counts, never another contributor's contact.
+- Plan amounts are **integer kobo**; the rest of the app is naira. Convert at the edge (`nairaToKobo` / `formatKobo`) and split with the helpers in `lib/flexPayments.ts` so shares always sum exactly. `npm run test:unit` covers them.
+- Listing settings are read from `property.instalment_payment` / `property.invite_friends_payment`, the field names the admin dashboard writes.
 
 ---
 
